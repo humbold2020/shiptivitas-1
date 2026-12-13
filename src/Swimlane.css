@@ -4,9 +4,50 @@
   font-size: 18px;
 }
 
-.Swimlane-dragColumn {
+.Swimlane-body {
+  display: flex;
   height: calc(100vh - 100px);
-  overflow-y: auto;
   background-color: #f5f5f5;
+}
+
+.Swimlane-dragColumn {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
   padding: 16px 8px;
+}
+
+.Swimlane-scrollbar {
+  display: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: ltr;
+  width: 24px;
+  height: 100%;
+  margin: 0;
+  background: linear-gradient(#dfe4e9, #dfe4e9) center / 8px 100% no-repeat;
+  cursor: pointer;
+  touch-action: none;
+  --thumb-color: #697b8b;
+}
+
+.Swimlane-scrollbar:hover,
+.Swimlane-scrollbar:active {
+  --thumb-color: #335d86;
+}
+
+.Swimlane-scrollbar::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: var(--thumb-size);
+  border-radius: 6px;
+  background: var(--thumb-color);
+}
+
+.Swimlane-scrollbar::-moz-range-thumb {
+  width: 12px;
+  height: var(--thumb-size);
+  border: 0;
+  border-radius: 6px;
+  background: var(--thumb-color);
 }

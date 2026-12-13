@@ -2,6 +2,9 @@ import React from 'react';
 import Dragula from 'dragula';
 import 'dragula/dist/dragula.css';
 import Swimlane from './Swimlane';
+import moveClient from './moveClient';
+import scrollDuringDrag from './scrollDuringDrag';
+import longPressDrag from './longPressDrag';
 import './Board.css';
 
 export default class Board extends React.Component {
@@ -10,9 +13,9 @@ export default class Board extends React.Component {
     const clients = this.getClients();
     this.state = {
       clients: {
-        backlog: clients.filter(client => !client.status || client.status === 'backlog'),
-        inProgress: clients.filter(client => client.status && client.status === 'in-progress'),
-        complete: clients.filter(client => client.status && client.status === 'complete'),
+        backlog: clients.map(client => ({ ...client, status: 'backlog' })),
+        inProgress: [],
+        complete: [],
       }
     }
     this.swimlanes = {
@@ -21,6 +24,38 @@ export default class Board extends React.Component {
       complete: React.createRef(),
     }
   }
+  componentDidMount() {
+    document.documentElement.classList.add('board-open');
+    const keys = Object.keys(this.swimlanes);
+    const containers = keys.map(key => this.swimlanes[key].current);
+    this.drake = Dragula(containers, { revertOnSpill: true });
+    this.removeLongPress = longPressDrag(this.drake);
+    scrollDuringDrag(this.drake);
+    let originalNext = null;
+    this.drake.on('drag', el => {
+      originalNext = el.nextElementSibling;
+    });
+    this.drake.on('drop', (el, target, source, sibling) => {
+      const from = keys[containers.indexOf(source)];
+      const to = keys[containers.indexOf(target)];
+      const id = el.dataset.id;
+      const beforeId = sibling ? sibling.dataset.id : null;
+      // Restore the DOM before React reconciles its state-owned children.
+      source.insertBefore(el, originalNext);
+      this.setState(prev => ({
+        clients: moveClient(prev.clients, id, from, to, beforeId)
+      }));
+    });
+  }
+
+  componentWillUnmount() {
+    document.documentElement.classList.remove('board-open');
+    if (this.drake) {
+      this.removeLongPress();
+      this.drake.destroy();
+    }
+  }
+
   getClients() {
     return [
       ['1','Stark, White and Abbott','Cloned Optimal Architecture', 'in-progress'],

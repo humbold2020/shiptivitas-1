@@ -1,3 +1,33 @@
+/* Prevent pull-to-refresh without blocking scroll between stacked swimlanes. */
+html.board-open {
+  overscroll-behavior-y: none;
+}
+
 .Board {
   margin-top: 12px;
+}
+
+/* Keep swipe scrolling on phones even when rotated to landscape. */
+@media (min-width: 768px) and (any-pointer: fine), (min-width: 1024px) {
+  .Swimlane-dragColumn {
+    scrollbar-width: none;
+    overscroll-behavior-y: contain;
+  }
+
+  .Swimlane-dragColumn::-webkit-scrollbar {
+    display: none;
+  }
+
+  .Swimlane-scrollbar:not([hidden]) {
+    display: block;
+  }
+
+  .Card {
+    touch-action: pinch-zoom;
+    cursor: grab;
+  }
+
+  .Card.gu-mirror {
+    cursor: grabbing;
+  }
 }
